@@ -161,3 +161,93 @@ export interface ApiError {
   status: number;
   message: string;
 }
+
+// Solana & Cross-Chain Types
+import type { Connection, Transaction } from "@solana/web3.js";
+
+export interface SolanaCredentials {
+  publicKey: string;
+  secretKey: string;
+}
+
+export interface SolanaWallet {
+  publicKey: string;
+  isValid: boolean;
+}
+
+export interface SolanaWalletAdapter {
+  publicKey: string;
+  signTransaction?: (transaction: Transaction) => Promise<Transaction>;
+  signAllTransactions?: (transactions: Transaction[]) => Promise<Transaction[]>;
+  sendTransaction?: (transaction: Transaction, connection: Connection) => Promise<string>;
+}
+
+export interface CrossChainDepositParams {
+  sourceChain: "solana" | "ethereum";
+  walletAddress: string;
+  amount: number; // Decimal amount in SOL or ETH units
+  destinationAddress: string;
+  autoSwap?: boolean; // Auto-swap to USDC after bridging
+  walletAdapter?: SolanaWalletAdapter; // optional connected Solana wallet adapter
+}
+
+export interface BridgeTransaction {
+  bridgeTxId: string;
+  sourceChain: string;
+  destinationChain: string;
+  tokenSymbol: string;
+  amount: string;
+  sourceAddress: string;
+  destinationAddress: string;
+  status: "pending" | "confirmed" | "completed" | "failed";
+  wrappedTokenAddress?: string;
+  depositTxHash?: string;
+  timestamp: number;
+  estimatedCompletionTime?: number;
+}
+
+export interface SwapQuote {
+  inputToken: string;
+  outputToken: string;
+  inputAmount: string;
+  outputAmount: string;
+  priceImpact: string;
+  fee: string;
+  route: string[];
+}
+
+export interface SwapTransaction {
+  swapTxId: string;
+  inputToken: string;
+  outputToken: string;
+  inputAmount: string;
+  outputAmount: string;
+  actualAmount: string;
+  status: "pending" | "confirmed" | "completed" | "failed";
+  hash: string;
+  timestamp: number;
+  slippage: string;
+}
+
+export interface DepositWithdrawalRecord {
+  id: string;
+  type: "deposit" | "withdrawal";
+  sourceChain: "solana" | "ethereum";
+  walletAddress: string;
+  originalAmount: string;
+  originalToken: string;
+  usdcAmount: string;
+  bridgeTransaction?: BridgeTransaction;
+  swapTransaction?: SwapTransaction;
+  status: "initiated" | "bridging" | "swapping" | "completed" | "failed";
+  createdAt: number;
+  completedAt?: number;
+  errorMessage?: string;
+}
+
+export interface AutoSwapConfig {
+  enabled: boolean;
+  slippageTolerance: number; // In percentage (e.g., 0.5)
+  maxPriceImpact: number;
+  gasMultiplier: number;
+}

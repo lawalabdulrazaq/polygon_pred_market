@@ -27,6 +27,79 @@ The code is **modular, type-safe, and production-ready**, designed to respond to
 | **Pricing & Orderbook** | Real-time prices, bid/ask spreads, history | ❌ No |
 | **Trade Execution** | Place and cancel orders | ✅ Yes |
 | **Portfolio Tracking** | View positions and trade history | ❌ No |
+| **Solana Integration** | Deposit/withdraw SOL with automatic bridge & swap | ✅ Yes* |
+
+*Solana integration: Requires Solana wallet + auto-handles bridging & swapping
+
+---
+
+## 🌉 NEW: Solana Integration (Cross-Chain Deposits/Withdrawals)
+
+This module now supports **Solana users**! Deposits and withdrawals are fully automated:
+
+```
+SOL Wallet (Solana)
+    ↓
+[Automatic: Bridge to Polygon via Wormhole]
+    ↓
+wSOL (Polygon)
+    ↓
+[Automatic: Swap wSOL → USDC via Uniswap V3]
+    ↓
+USDC Ready for Trading 🎉
+```
+
+**Features:**
+- ✅ Connected wallet support (Phantom, Backpack, Magic Eden, etc.)
+- ✅ Automatic cross-chain bridging (Wormhole protocol)
+- ✅ Automatic token swapping (Uniswap V3)
+- ✅ Real-time quote validation
+- ✅ Configurable slippage & price impact limits
+- ✅ Complete transaction tracking
+- ✅ Error recovery & monitoring
+
+**See [`SOLANA_INTEGRATION.md`](./SOLANA_INTEGRATION.md) for complete documentation including Phantom wallet setup.**
+
+Quick start with connected wallet:
+```typescript
+import { processAutoSwapDeposit } from "polymarket-api";
+
+// User connects Phantom or other Solana wallet
+const walletAdapter = {
+  publicKey: userPublicKey,
+  signTransaction: (tx) => provider.signTransaction(tx),
+  sendTransaction: (tx, conn) => provider.signAndSendTransaction(tx),
+};
+
+// Deposit 10 SOL - wallet signs & sends the transaction
+const deposit = await processAutoSwapDeposit({
+  sourceChain: "solana",
+  walletAddress: userPublicKey,
+  amount: 10, // SOL
+  destinationAddress: "0x742d...", // Polygon address
+  autoSwap: true,
+  walletAdapter, // Connected wallet
+});
+
+console.log(`Status: ${deposit.status}`);
+console.log(`Received: ${deposit.usdcAmount} USDC`);
+console.log(`Bridge TX: ${deposit.bridgeTransaction?.depositTxHash}`);
+```
+
+Or without adapter (mock flow):
+```typescript
+// User deposits 10 SOL → automatically converted to USDC
+const deposit = await processAutoSwapDeposit({
+  sourceChain: "solana",
+  walletAddress: "EPx29qAQjL4M2YG9vNZ4NuV1F8BfyVBKgXn1RoYuLqKPKc",
+  amount: 10, // SOL
+  destinationAddress: "0x742d...", // Polygon address
+  autoSwap: true
+});
+
+console.log(`Status: ${deposit.status}`);
+console.log(`Received: ${deposit.usdcAmount} USDC`);
+```
 
 ---
 
@@ -49,23 +122,33 @@ polymarket-api/
 ├── src/
 │   ├── constants.ts              # Shared constants (API URLs, timeouts, pagination limits)
 │   ├── types/
-│   │   └── polymarket.ts         # TypeScript interfaces for all API response shapes
+│   │   └── polymarket.ts         # TypeScript interfaces for all API response shapes (+ Solana types)
 │   ├── httpClient.ts             # Reusable axios HTTP client with error handling
 │   ├── auth/
 │   │   ├── setupCredentials.ts   # CLI script to generate L2 API credentials (one-time)
+│   │   ├── setupSolanaCredentials.ts  # CLI script to generate Solana keypair
 │   │   └── (authService.ts is in modules/)
 │   ├── modules/
 │   │   ├── authService.ts          # L1/L2 authentication: wallet signing + API credential setup
+│   │   ├── solanaAuthService.ts    # NEW: Solana wallet management & validation
+│   │   ├── bridgeService.ts        # NEW: Cross-chain bridging (Wormhole protocol)
+│   │   ├── swapService.ts          # NEW: Token swapping (Uniswap V3 on Polygon)
+│   │   ├── depositWithdrawalService.ts # NEW: End-to-end deposit/withdrawal orchestration
 │   │   ├── marketsService.ts       # Market discovery: list, search, fetch markets & events
 │   │   ├── pricingService.ts       # Price data: orderbooks, bid/ask, history, spreads
 │   │   ├── ordersService.ts        # Trade execution: place, cancel, and query orders + confirmations
 │   │   └── portfolioService.ts     # Portfolio management: positions, trades, and portfolio value
+│   ├── examples/
+│   │   └── solanaIntegrationExample.ts  # NEW: Usage examples for Solana integration
 │   └── index.ts                  # Main export barrel (what the backend imports)
 ├── .env.example                  # Template for environment variables
 ├── .env                          # Your actual secrets (in .gitignore)
 ├── package.json                  # Dependencies and build scripts
 ├── tsconfig.json                 # TypeScript configuration
-└── README.md                     # This file
+├── README.md                     # This file
+├── SOLANA_INTEGRATION.md         # NEW: Complete Solana integration guide
+└── docs/
+    └── [additional docs]
 ```
 
 ---

@@ -5,7 +5,7 @@
 import dotenv from "dotenv";
 dotenv.config();
 
-// ─── Auth ─────────────────────────────────────────────────────────────────────
+// Auth
 export {
   buildSigner,
   buildAuthenticatedClient,
@@ -13,7 +13,7 @@ export {
   setupApiCredentials,
 } from "./modules/authService";
 
-// ─── Markets ──────────────────────────────────────────────────────────────────
+// Markets
 export {
   listMarkets,
   getTrendingMarkets,
@@ -26,7 +26,7 @@ export {
   formatMarketsListForVoice,
 } from "./modules/marketsService";
 
-// ─── Pricing ──────────────────────────────────────────────────────────────────
+// Pricing
 export {
   getOrderbook,
   getOrderbooks,
@@ -39,7 +39,7 @@ export {
   formatOrderbookForVoice,
 } from "./modules/pricingService";
 
-// ─── Orders ───────────────────────────────────────────────────────────────────
+// Orders 
 export {
   placeOrder,
   cancelOrder,
@@ -60,6 +60,50 @@ export {
   formatPositionForVoice,
   formatPortfolioForVoice,
 } from "./modules/portfolioService";
+
+// Solana Integration
+export {
+  getSolanaConnection,
+  generateSolanaKeypair,
+  loadSolanaKeypairFromEnv,
+  isValidSolanaAddress,
+  getSolanaWallet,
+  getSolBalance,
+  deriveSolanaAddress,
+  validateTransactionSignature,
+  sendSolanaTransferWithAdapter,
+} from "./modules/solanaAuthService";
+
+// Cross-Chain Bridge
+export {
+  initiateBridgeTransfer,
+  checkBridgeStatus,
+  getWrappedTokenAddress,
+  calculateBridgeFee,
+  simulateBridgeTransfer,
+  getBridgeHistory,
+} from "./modules/bridgeService";
+
+// Automated Swaps
+export {
+  getSwapQuote,
+  validateSwapQuote,
+  executeSwap,
+  checkSwapStatus,
+  getSwapHistory,
+  estimateSwapGas,
+  getTokenPrice,
+  buildSwapRoute,
+} from "./modules/swapService";
+
+// Deposit/Withdrawal Orchestration
+export {
+  processAutoSwapDeposit,
+  processAutoSwapWithdrawal,
+  getDepositRecord,
+  getWalletRecords,
+  getWalletStats,
+} from "./modules/depositWithdrawalService";
 
 // Types 
 export * from "./types/polymarket";
